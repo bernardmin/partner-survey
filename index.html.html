@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDB Global Partner Scout</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e1a;
+  --surface: #111827;
+  --surface2: #1a2235;
+  --border: #1e293b;
+  --accent: #3b82f6;
+  --accent2: #06b6d4;
+  --green: #10b981;
+  --amber: #f59e0b;
+  --red: #ef4444;
+  --purple: #8b5cf6;
+  --text: #f1f5f9;
+  --text2: #94a3b8;
+  --text3: #64748b;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== TOP BAR ===== */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 28px;
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100;
+}
+.topbar-left { display: flex; align-items: center; gap: 14px; }
+.logo-box {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  padding: 6px 14px; border-radius: 8px;
+  font-weight: 900; font-size: 18px; letter-spacing: 1px;
+}
+.topbar-title { font-size: 15px; color: var(--text2); font-weight: 400; }
+.topbar-title strong { color: var(--text); font-weight: 700; }
+.topbar-right { display: flex; align-items: center; gap: 16px; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+.topbar-date { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--accent2); }
+
+/* ===== LAYOUT ===== */
+.app { display: flex; min-height: calc(100vh - 57px); }
+.sidebar {
+  width: 220px; min-width: 220px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 20px 0;
+  display: flex; flex-direction: column;
+}
+.nav-item {
+  padding: 12px 24px; cursor: pointer;
+  font-size: 14px; color: var(--text2);
+  display: flex; align-items: center; gap: 10px;
+  transition: all .15s;
+  border-left: 3px solid transparent;
+}
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: rgba(59,130,246,.08); color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+.nav-icon { font-size: 18px; width: 24px; text-align: center; }
+.nav-spacer { flex:1; }
+.nav-badge { background: var(--red); color: #fff; font-size: 11px; padding: 2px 7px; border-radius: 10px; font-weight: 600; }
+
+.main { flex:1; padding: 28px; overflow-y: auto; }
+
+/* ===== CARDS / STATS ===== */
+.stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 28px; }
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 20px; position: relative; overflow: hidden;
+}
+.stat-card::before {
+  content:''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+}
+.stat-label { font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
+.stat-value { font-size: 32px; font-weight: 900; font-family: 'JetBrains Mono', monospace; }
+.stat-sub { font-size: 12px; color: var(--green); margin-top: 4px; }
+
+/* ===== SECTION ===== */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 18px;
+}
+.section-title { font-size: 18px; font-weight: 700; }
+.section-actions { display: flex; gap: 8px; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  padding: 8px 16px; border-radius: 8px; border: none;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  font-family: 'Noto Sans KR', sans-serif;
+  transition: all .15s; display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #2563eb; }
+.btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+.btn-ghost:hover { background: var(--surface2); color: var(--text); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-danger { background: var(--red); color: #fff; }
+
+/* ===== FILTERS ===== */
+.filter-bar {
+  display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center;
+}
+.filter-bar select, .filter-bar input {
+  background: var(--surface2); color: var(--text); border: 1px solid var(--border);
+  padding: 8px 12px; border-radius: 8px; font-size: 13px;
+  font-family: 'Noto Sans KR', sans-serif; outline: none;
+}
+.filter-bar select:focus, .filter-bar input:focus { border-color: var(--accent); }
+.filter-bar input { width: 220px; }
+
+/* ===== TABLE ===== */
+.table-wrap {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  overflow: hidden;
+}
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  padding: 14px 16px; text-align: left;
+  font-size: 11px; text-transform: uppercase; letter-spacing: .5px;
+  color: var(--text3); background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer; user-select: none;
+}
+thead th:hover { color: var(--text); }
+tbody td {
+  padding: 14px 16px; font-size: 14px; border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+tbody tr { transition: background .1s; }
+tbody tr:hover { background: rgba(59,130,246,.04); }
+tbody tr:last-child td { border-bottom: none; }
+
+/* ===== BADGES ===== */
+.badge {
+  display: inline-block; padding: 3px 10px; border-radius: 6px;
+  font-size: 11px; font-weight: 600; white-space: nowrap;
+}
+.badge-urgent { background: rgba(239,68,68,.15); color: var(--red); }
+.badge-routine { background: rgba(16,185,129,.15); color: var(--green); }
+.badge-review { background: rgba(245,158,11,.15); color: var(--amber); }
+.badge-contact { background: rgba(59,130,246,.15); color: var(--accent); }
+.badge-meeting { background: rgba(139,92,246,.15); color: var(--purple); }
+.badge-done { background: rgba(16,185,129,.15); color: var(--green); }
+.badge-rejected { background: rgba(100,116,139,.15); color: var(--text3); }
+
+.link { color: var(--accent2); text-decoration: none; font-size: 13px; }
+.link:hover { text-decoration: underline; }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.7);
+  display: none; align-items: center; justify-content: center; z-index: 200;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  width: 520px; max-width: 92vw; max-height: 85vh; overflow-y: auto;
+  padding: 28px;
+}
+.modal h3 { margin-bottom: 20px; font-size: 18px; }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 12px; color: var(--text3); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .3px; }
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; background: var(--surface2); color: var(--text); border: 1px solid var(--border);
+  padding: 10px 12px; border-radius: 8px; font-size: 14px;
+  font-family: 'Noto Sans KR', sans-serif; outline: none;
+}
+.form-group textarea { min-height: 80px; resize: vertical; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+
+/* ===== HISTORY TIMELINE ===== */
+.timeline { padding-left: 24px; border-left: 2px solid var(--border); }
+.timeline-item { position: relative; padding-bottom: 24px; padding-left: 20px; }
+.timeline-item::before {
+  content:''; position: absolute; left: -29px; top: 4px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--accent); border: 2px solid var(--bg);
+}
+.timeline-date { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text3); margin-bottom: 4px; }
+.timeline-text { font-size: 14px; color: var(--text2); }
+
+/* ===== CHART PLACEHOLDER ===== */
+.chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 28px; }
+.chart-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 24px;
+}
+.chart-title { font-size: 13px; color: var(--text3); margin-bottom: 16px; text-transform: uppercase; letter-spacing: .5px; }
+.bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 140px; }
+.bar-col { display: flex; flex-direction: column; align-items: center; flex: 1; gap: 6px; }
+.bar {
+  width: 100%; border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, var(--accent), var(--accent2));
+  transition: height .5s ease;
+  min-height: 4px;
+}
+.bar-label { font-size: 10px; color: var(--text3); }
+.bar-val { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text2); }
+
+.donut-wrap { display: flex; align-items: center; gap: 24px; }
+.donut-legend { display: flex; flex-direction: column; gap: 8px; }
+.legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text2); }
+.legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+
+/* ===== PAGES ===== */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ===== EMPTY STATE ===== */
+.empty-state { text-align: center; padding: 60px 20px; color: var(--text3); }
+.empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+.empty-state p { font-size: 14px; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .stats-row { grid-template-columns: repeat(2,1fr); }
+  .chart-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .stats-row { grid-template-columns: 1fr; }
+  .main { padding: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo-box">IDB</div>
+    <div class="topbar-title"><strong>Global Partner Scout</strong> — Protect Go AI 파트너십 대시보드</div>
+  </div>
+  <div class="topbar-right">
+    <div class="status-dot"></div>
+    <div class="topbar-date" id="todayDate"></div>
+  </div>
+</div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="nav-item active" data-page="dashboard" onclick="switchPage('dashboard', this)">
+      <span class="nav-icon">📊</span> 대시보드
+    </div>
+    <div class="nav-item" data-page="partners" onclick="switchPage('partners', this)">
+      <span class="nav-icon">🏢</span> 파트너 목록
+      <span class="nav-badge" id="partnerCount">0</span>
+    </div>
+    <div class="nav-item" data-page="history" onclick="switchPage('history', this)">
+      <span class="nav-icon">📋</span> 히스토리
+    </div>
+    <div class="nav-item" data-page="stats" onclick="switchPage('stats', this)">
+      <span class="nav-icon">📈</span> 통계 분석
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="nav-item" onclick="exportCSV()">
+      <span class="nav-icon">💾</span> CSV 내보내기
+    </div>
+    <div class="nav-item" onclick="importCSVClick()">
+      <span class="nav-icon">📂</span> CSV 가져오기
+    </div>
+    <input type="file" id="csvFileInput" accept=".csv" style="display:none" onchange="importCSV(event)">
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- ===== PAGE: DASHBOARD ===== -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">전체 파트너</div>
+          <div class="stat-value" id="s-total">0</div>
+          <div class="stat-sub" id="s-total-sub">데이터를 추가하세요</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">컨택 진행중</div>
+          <div class="stat-value" id="s-contact">0</div>
+          <div class="stat-sub">현재 진행 건수</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">미팅 확정</div>
+          <div class="stat-value" id="s-meeting">0</div>
+          <div class="stat-sub">이번 달 기준</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">긴급 트렌드</div>
+          <div class="stat-value" id="s-urgent">0</div>
+          <div class="stat-sub">주의 필요 항목</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">🔥 최근 추가된 파트너</div>
+        <button class="btn btn-primary" onclick="openAddModal()">＋ 새 파트너 추가</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>구분</th><th>기업명</th><th>국가</th><th>산업</th><th>제안 포인트</th><th>상태</th><th>날짜</th>
+            </tr>
+          </thead>
+          <tbody id="recentTable"></tbody>
+        </table>
+      </div>
+      <div class="empty-state" id="dashEmpty" style="display:none">
+        <div class="icon">🔍</div>
+        <p>아직 파트너 데이터가 없습니다.<br>'＋ 새 파트너 추가' 버튼으로 시작하세요!</p>
+      </div>
+    </div>
+
+    <!-- ===== PAGE: PARTNERS ===== -->
+    <div class="page" id="page-partners">
+      <div class="section-header">
+        <div class="section-title">🏢 전체 파트너 목록</div>
+        <button class="btn btn-primary" onclick="openAddModal()">＋ 새 파트너 추가</button>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="🔍 기업명 / 제안포인트 검색..." oninput="renderPartners()">
+        <select id="filterCountry" onchange="renderPartners()"><option value="">🌍 전체 국가</option></select>
+        <select id="filterIndustry" onchange="renderPartners()"><option value="">🏭 전체 산업</option></select>
+        <select id="filterStatus" onchange="renderPartners()">
+          <option value="">📌 전체 상태</option>
+          <option value="검토대기">검토대기</option>
+          <option value="컨택중">컨택중</option>
+          <option value="미팅확정">미팅확정</option>
+          <option value="계약완료">계약완료</option>
+          <option value="보류">보류</option>
+        </select>
+        <select id="filterType" onchange="renderPartners()">
+          <option value="">전체 구분</option>
+          <option value="긴급">🚨 긴급(트렌드)</option>
+          <option value="루틴">🔄 루틴(정기)</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th onclick="sortBy('type')">구분 ↕</th>
+              <th onclick="sortBy('company')">기업명 ↕</th>
+              <th onclick="sortBy('country')">국가 ↕</th>
+              <th onclick="sortBy('industry')">산업 ↕</th>
+              <th>웹사이트</th>
+              <th>제안 포인트</th>
+              <th onclick="sortBy('status')">상태 ↕</th>
+              <th onclick="sortBy('date')">날짜 ↕</th>
+              <th>관리</th>
+            </tr>
+          </thead>
+          <tbody id="partnersTable"></tbody>
+        </table>
+      </div>
+      <div class="empty-state" id="partnerEmpty" style="display:none">
+        <div class="icon">📭</div>
+        <p>검색 조건에 맞는 파트너가 없습니다.</p>
+      </div>
+    </div>
+
+    <!-- ===== PAGE: HISTORY ===== -->
+    <div class="page" id="page-history">
+      <div class="section-header">
+        <div class="section-title">📋 활동 히스토리</div>
+        <select id="historyFilter" onchange="renderHistory()" style="background:var(--surface2);color:var(--text);border:1px solid var(--border);padding:8px 12px;border-radius:8px;font-size:13px;font-family:'Noto Sans KR',sans-serif;">
+          <option value="">전체</option>
+          <option value="추가">추가</option>
+          <option value="상태변경">상태변경</option>
+          <option value="삭제">삭제</option>
+        </select>
+      </div>
+      <div class="timeline" id="historyTimeline"></div>
+      <div class="empty-state" id="historyEmpty" style="display:none">
+        <div class="icon">⏳</div>
+        <p>아직 활동 기록이 없습니다.</p>
+      </div>
+    </div>
+
+    <!-- ===== PAGE: STATS ===== -->
+    <div class="page" id="page-stats">
+      <div class="section-header">
+        <div class="section-title">📈 통계 분석</div>
+      </div>
+      <div class="chart-grid">
+        <div class="chart-card">
+          <div class="chart-title">국가별 파트너 분포</div>
+          <div class="bar-chart" id="chartCountry"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">산업별 파트너 분포</div>
+          <div class="bar-chart" id="chartIndustry"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">상태별 현황</div>
+          <div class="donut-wrap" id="chartStatus"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">구분별 비율 (긴급 vs 루틴)</div>
+          <div class="donut-wrap" id="chartType"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <h3 id="modalTitle">새 파트너 추가</h3>
+    <input type="hidden" id="editIdx" value="-1">
+    <div class="form-group">
+      <label>구분</label>
+      <select id="f-type"><option value="긴급">🚨 긴급 (트렌드)</option><option value="루틴">🔄 루틴 (정기)</option></select>
+    </div>
+    <div class="form-group">
+      <label>기업명 *</label>
+      <input type="text" id="f-company" placeholder="예: Submer">
+    </div>
+    <div class="form-group">
+      <label>국가 *</label>
+      <input type="text" id="f-country" placeholder="예: 스페인, 미국, 한국">
+    </div>
+    <div class="form-group">
+      <label>산업 분야 *</label>
+      <select id="f-industry">
+        <option value="데이터센터">데이터센터</option>
+        <option value="제조">제조</option>
+        <option value="에너지">에너지</option>
+        <option value="건설">건설</option>
+        <option value="빌딩">빌딩</option>
+        <option value="물리보안">물리보안</option>
+        <option value="발전소">발전소</option>
+        <option value="스타트업">스타트업</option>
+        <option value="마켓플레이스">마켓플레이스</option>
+        <option value="기타">기타</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>웹사이트 URL</label>
+      <input type="text" id="f-url" placeholder="https://example.com">
+    </div>
+    <div class="form-group">
+      <label>제안 포인트</label>
+      <textarea id="f-reason" placeholder="이 파트너와 Protect Go AI의 시너지 포인트를 적어주세요"></textarea>
+    </div>
+    <div class="form-group">
+      <label>상태</label>
+      <select id="f-status">
+        <option value="검토대기">검토대기</option>
+        <option value="컨택중">컨택중</option>
+        <option value="미팅확정">미팅확정</option>
+        <option value="계약완료">계약완료</option>
+        <option value="보류">보류</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeAddModal()">취소</button>
+      <button class="btn btn-primary" onclick="savePartner()">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA STORE (in-memory, CSV import/export for persistence) =====
+let partners = [];
+let history = [];
+let sortField = 'date';
+let sortDir = -1;
+
+// Sample data to start with
+const SAMPLE_DATA = [
+  { type:'긴급', company:'Submer', country:'스페인', industry:'데이터센터', url:'https://submer.com', reason:'액침냉각 화재 감지 AI 기술 제휴', status:'검토대기', date:'2026-02-13' },
+  { type:'긴급', company:'GRC Cooling', country:'미국', industry:'데이터센터', url:'https://grcooling.com', reason:'냉각유 누출 물리보안 연동', status:'검토대기', date:'2026-02-13' },
+  { type:'루틴', company:'Bechtel', country:'미국', industry:'건설', url:'https://bechtel.com', reason:'네옴시티 터널 내 작업자 안전 모니터링', status:'컨택중', date:'2026-02-12' },
+  { type:'루틴', company:'GS건설', country:'한국', industry:'건설', url:'https://gsenc.com', reason:'스마트 안전 관제 플랫폼 고도화', status:'미팅확정', date:'2026-02-12' },
+  { type:'루틴', company:'Johnson Controls', country:'미국', industry:'빌딩', url:'https://johnsoncontrols.com', reason:'OpenBlue 플랫폼 영상분석 연동', status:'검토대기', date:'2026-02-12' },
+  { type:'긴급', company:'Northvolt', country:'스웨덴', industry:'에너지', url:'https://northvolt.com', reason:'배터리 열폭주 사전 감지 시스템', status:'검토대기', date:'2026-02-12' },
+  { type:'루틴', company:'Siemens MindSphere', country:'독일', industry:'마켓플레이스', url:'https://siemens.com/mindsphere', reason:'산업용 IoT 플랫폼 내 화재 예방 앱 등록', status:'컨택중', date:'2026-02-11' },
+  { type:'긴급', company:'FPT Software', country:'베트남', industry:'제조', url:'https://fptsoftware.com', reason:'동남아 제조 공장 디지털 전환 보안 모듈', status:'검토대기', date:'2026-02-13' },
+  { type:'루틴', company:'Anybotics', country:'스위스', industry:'스타트업', url:'https://anybotics.com', reason:'사족보행 로봇에 영상 분석 엔진 탑재', status:'검토대기', date:'2026-02-13' },
+  { type:'긴급', company:'Delta Electronics', country:'태국', industry:'에너지', url:'https://deltathailand.com', reason:'태국 공장 에너지 효율 + 화재 감지 패키지', status:'검토대기', date:'2026-02-13' },
+];
+
+function init() {
+  // load from memory or use sample
+  if (partners.length === 0) {
+    partners = SAMPLE_DATA.map((p,i) => ({...p, id: i+1}));
+    history.push({ time: new Date().toISOString(), action: '추가', detail: '샘플 데이터 10건이 로드되었습니다.' });
+  }
+  updateDate();
+  updateAll();
+}
+
+function updateDate() {
+  const d = new Date();
+  const days = ['일','월','화','수','목','금','토'];
+  const routines = { 1:'유럽/제조', 2:'북미/데이터센터', 3:'중동/빌딩', 4:'글로벌/마켓플레이스', 5:'스타트업', 0:'주말', 6:'주말' };
+  document.getElementById('todayDate').textContent =
+    `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} (${days[d.getDay()]}) — 오늘 루틴: ${routines[d.getDay()]}`;
+}
+
+function updateAll() {
+  updateStats();
+  renderRecent();
+  renderPartners();
+  renderHistory();
+  renderCharts();
+  updateFilters();
+  document.getElementById('partnerCount').textContent = partners.length;
+}
+
+// ===== STATS =====
+function updateStats() {
+  document.getElementById('s-total').textContent = partners.length;
+  document.getElementById('s-total-sub').textContent = partners.length > 0 ? `${new Set(partners.map(p=>p.country)).size}개 국가` : '데이터를 추가하세요';
+  document.getElementById('s-contact').textContent = partners.filter(p=>p.status==='컨택중').length;
+  document.getElementById('s-meeting').textContent = partners.filter(p=>p.status==='미팅확정').length;
+  document.getElementById('s-urgent').textContent = partners.filter(p=>p.type==='긴급').length;
+}
+
+// ===== RENDER RECENT (Dashboard) =====
+function renderRecent() {
+  const sorted = [...partners].sort((a,b) => b.date.localeCompare(a.date)).slice(0,5);
+  const tbody = document.getElementById('recentTable');
+  const empty = document.getElementById('dashEmpty');
+  if (sorted.length === 0) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  tbody.innerHTML = sorted.map(p => `<tr>
+    <td>${typeBadge(p.type)}</td>
+    <td><strong>${esc(p.company)}</strong></td>
+    <td>${esc(p.country)}</td>
+    <td>${esc(p.industry)}</td>
+    <td style="max-width:260px;font-size:13px;color:var(--text2)">${esc(p.reason)}</td>
+    <td>${statusBadge(p.status)}</td>
+    <td style="font-family:'JetBrains Mono';font-size:12px;color:var(--text3)">${p.date}</td>
+  </tr>`).join('');
+}
+
+// ===== RENDER PARTNERS =====
+function renderPartners() {
+  let data = [...partners];
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const fc = document.getElementById('filterCountry').value;
+  const fi = document.getElementById('filterIndustry').value;
+  const fs = document.getElementById('filterStatus').value;
+  const ft = document.getElementById('filterType').value;
+  if (q) data = data.filter(p => p.company.toLowerCase().includes(q) || p.reason.toLowerCase().includes(q));
+  if (fc) data = data.filter(p => p.country === fc);
+  if (fi) data = data.filter(p => p.industry === fi);
+  if (fs) data = data.filter(p => p.status === fs);
+  if (ft) data = data.filter(p => p.type === ft);
+  data.sort((a,b) => {
+    let va = a[sortField]||'', vb = b[sortField]||'';
+    return (va < vb ? -1 : va > vb ? 1 : 0) * sortDir;
+  });
+  const tbody = document.getElementById('partnersTable');
+  const empty = document.getElementById('partnerEmpty');
+  if (data.length === 0) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  tbody.innerHTML = data.map(p => `<tr>
+    <td>${typeBadge(p.type)}</td>
+    <td><strong>${esc(p.company)}</strong></td>
+    <td>${esc(p.country)}</td>
+    <td>${esc(p.industry)}</td>
+    <td>${p.url ? `<a href="${esc(p.url)}" target="_blank" class="link">${shortenUrl(p.url)}</a>` : '-'}</td>
+    <td style="max-width:220px;font-size:13px;color:var(--text2)">${esc(p.reason)}</td>
+    <td>
+      <select onchange="changeStatus(${p.id}, this.value)" style="background:transparent;color:var(--text);border:1px solid var(--border);padding:4px 8px;border-radius:6px;font-size:12px;font-family:'Noto Sans KR',sans-serif;">
+        ${['검토대기','컨택중','미팅확정','계약완료','보류'].map(s=>`<option value="${s}" ${p.status===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+    </td>
+    <td style="font-family:'JetBrains Mono';font-size:12px;color:var(--text3)">${p.date}</td>
+    <td>
+      <button class="btn btn-ghost btn-sm" onclick="editPartner(${p.id})">✏️</button>
+      <button class="btn btn-ghost btn-sm" onclick="deletePartner(${p.id})" style="color:var(--red)">🗑</button>
+    </td>
+  </tr>`).join('');
+}
+
+function sortBy(field) {
+  if (sortField === field) sortDir *= -1;
+  else { sortField = field; sortDir = 1; }
+  renderPartners();
+}
+
+// ===== RENDER HISTORY =====
+function renderHistory() {
+  const f = document.getElementById('historyFilter').value;
+  let data = f ? history.filter(h => h.action === f) : [...history];
+  data = data.reverse();
+  const tl = document.getElementById('historyTimeline');
+  const empty = document.getElementById('historyEmpty');
+  if (data.length === 0) { tl.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  tl.innerHTML = data.map(h => `<div class="timeline-item">
+    <div class="timeline-date">${formatTime(h.time)}</div>
+    <div class="timeline-text"><strong>[${h.action}]</strong> ${esc(h.detail)}</div>
+  </div>`).join('');
+}
+
+// ===== RENDER CHARTS =====
+function renderCharts() {
+  // Country chart
+  const cc = countBy(partners, 'country');
+  renderBarChart('chartCountry', cc);
+  // Industry chart
+  const ic = countBy(partners, 'industry');
+  renderBarChart('chartIndustry', ic);
+  // Status chart
+  const sc = countBy(partners, 'status');
+  const statusColors = { '검토대기':'#f59e0b', '컨택중':'#3b82f6', '미팅확정':'#8b5cf6', '계약완료':'#10b981', '보류':'#64748b' };
+  renderLegend('chartStatus', sc, statusColors);
+  // Type chart
+  const tc = countBy(partners, 'type');
+  const typeColors = { '긴급':'#ef4444', '루틴':'#10b981' };
+  renderLegend('chartType', tc, typeColors);
+}
+
+function renderBarChart(id, data) {
+  const el = document.getElementById(id);
+  const entries = Object.entries(data).sort((a,b) => b[1]-a[1]).slice(0, 8);
+  const max = Math.max(...entries.map(e=>e[1]), 1);
+  el.innerHTML = entries.map(([k,v]) =>
+    `<div class="bar-col"><div class="bar-val">${v}</div><div class="bar" style="height:${(v/max)*110}px"></div><div class="bar-label">${k}</div></div>`
+  ).join('');
+}
+
+function renderLegend(id, data, colors) {
+  const el = document.getElementById(id);
+  const total = Object.values(data).reduce((a,b)=>a+b,0) || 1;
+  el.innerHTML = `<div class="donut-legend">${Object.entries(data).map(([k,v]) =>
+    `<div class="legend-item"><div class="legend-dot" style="background:${colors[k]||'#666'}"></div>${k}: <strong>${v}</strong> (${Math.round(v/total*100)}%)</div>`
+  ).join('')}</div>`;
+}
+
+// ===== FILTERS =====
+function updateFilters() {
+  const countries = [...new Set(partners.map(p=>p.country))].sort();
+  const industries = [...new Set(partners.map(p=>p.industry))].sort();
+  const cSel = document.getElementById('filterCountry');
+  const iSel = document.getElementById('filterIndustry');
+  const cVal = cSel.value, iVal = iSel.value;
+  cSel.innerHTML = '<option value="">🌍 전체 국가</option>' + countries.map(c=>`<option value="${c}" ${c===cVal?'selected':''}>${c}</option>`).join('');
+  iSel.innerHTML = '<option value="">🏭 전체 산업</option>' + industries.map(i=>`<option value="${i}" ${i===iVal?'selected':''}>${i}</option>`).join('');
+}
+
+// ===== MODAL =====
+function openAddModal() {
+  document.getElementById('editIdx').value = -1;
+  document.getElementById('modalTitle').textContent = '새 파트너 추가';
+  ['f-type','f-company','f-country','f-url','f-reason'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el.tagName==='SELECT') el.selectedIndex = 0; else el.value = '';
+  });
+  document.getElementById('f-industry').selectedIndex = 0;
+  document.getElementById('f-status').selectedIndex = 0;
+  document.getElementById('addModal').classList.add('show');
+}
+
+function closeAddModal() { document.getElementById('addModal').classList.remove('show'); }
+
+function editPartner(id) {
+  const p = partners.find(x=>x.id===id);
+  if (!p) return;
+  document.getElementById('editIdx').value = id;
+  document.getElementById('modalTitle').textContent = `${p.company} 수정`;
+  document.getElementById('f-type').value = p.type;
+  document.getElementById('f-company').value = p.company;
+  document.getElementById('f-country').value = p.country;
+  document.getElementById('f-industry').value = p.industry;
+  document.getElementById('f-url').value = p.url || '';
+  document.getElementById('f-reason').value = p.reason;
+  document.getElementById('f-status').value = p.status;
+  document.getElementById('addModal').classList.add('show');
+}
+
+function savePartner() {
+  const company = document.getElementById('f-company').value.trim();
+  const country = document.getElementById('f-country').value.trim();
+  if (!company || !country) { alert('기업명과 국가는 필수입니다!'); return; }
+  const editId = parseInt(document.getElementById('editIdx').value);
+  const data = {
+    type: document.getElementById('f-type').value,
+    company,
+    country,
+    industry: document.getElementById('f-industry').value,
+    url: document.getElementById('f-url').value.trim(),
+    reason: document.getElementById('f-reason').value.trim(),
+    status: document.getElementById('f-status').value,
+    date: new Date().toISOString().slice(0,10)
+  };
+  if (editId > 0) {
+    const idx = partners.findIndex(p=>p.id===editId);
+    if (idx>=0) {
+      const old = partners[idx];
+      partners[idx] = {...old, ...data};
+      history.push({ time: new Date().toISOString(), action: '상태변경', detail: `${company} 정보가 수정되었습니다.` });
+    }
+  } else {
+    const maxId = partners.reduce((m,p) => Math.max(m,p.id), 0);
+    partners.push({ ...data, id: maxId + 1 });
+    history.push({ time: new Date().toISOString(), action: '추가', detail: `${company} (${country}/${data.industry})이(가) 추가되었습니다.` });
+  }
+  closeAddModal();
+  updateAll();
+}
+
+function deletePartner(id) {
+  const p = partners.find(x=>x.id===id);
+  if (!p || !confirm(`"${p.company}"를 삭제하시겠습니까?`)) return;
+  partners = partners.filter(x=>x.id!==id);
+  history.push({ time: new Date().toISOString(), action: '삭제', detail: `${p.company} (${p.country})이(가) 삭제되었습니다.` });
+  updateAll();
+}
+
+function changeStatus(id, newStatus) {
+  const p = partners.find(x=>x.id===id);
+  if (!p) return;
+  const old = p.status;
+  p.status = newStatus;
+  history.push({ time: new Date().toISOString(), action: '상태변경', detail: `${p.company}: ${old} → ${newStatus}` });
+  updateAll();
+}
+
+// ===== CSV EXPORT/IMPORT =====
+function exportCSV() {
+  const header = 'id,구분,기업명,국가,산업,웹사이트,제안포인트,상태,날짜';
+  const rows = partners.map(p => [p.id,p.type,p.company,p.country,p.industry,p.url,`"${(p.reason||'').replace(/"/g,'""')}"`,p.status,p.date].join(','));
+  const csv = '\uFEFF' + header + '\n' + rows.join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `IDB_Partners_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+function importCSVClick() { document.getElementById('csvFileInput').click(); }
+
+function importCSV(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const lines = e.target.result.split('\n').filter(l => l.trim());
+      if (lines.length < 2) { alert('빈 CSV 파일입니다.'); return; }
+      const newPartners = [];
+      for (let i = 1; i < lines.length; i++) {
+        // Simple CSV parse (handles quoted fields)
+        const cols = parseCSVLine(lines[i]);
+        if (cols.length >= 8) {
+          newPartners.push({
+            id: parseInt(cols[0]) || (partners.length + i),
+            type: cols[1] || '루틴',
+            company: cols[2] || '',
+            country: cols[3] || '',
+            industry: cols[4] || '',
+            url: cols[5] || '',
+            reason: cols[6] || '',
+            status: cols[7] || '검토대기',
+            date: cols[8] || new Date().toISOString().slice(0,10)
+          });
+        }
+      }
+      if (newPartners.length > 0) {
+        partners = newPartners;
+        history.push({ time: new Date().toISOString(), action: '추가', detail: `CSV에서 ${newPartners.length}건의 파트너 데이터를 가져왔습니다.` });
+        updateAll();
+        alert(`${newPartners.length}건의 파트너 데이터를 성공적으로 가져왔습니다!`);
+      }
+    } catch(err) {
+      alert('CSV 파일 형식 오류: ' + err.message);
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+  event.target.value = '';
+}
+
+function parseCSVLine(line) {
+  const result = []; let current = ''; let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"' && line[i+1] === '"') { current += '"'; i++; }
+      else if (ch === '"') inQuotes = false;
+      else current += ch;
+    } else {
+      if (ch === '"') inQuotes = true;
+      else if (ch === ',') { result.push(current.trim()); current = ''; }
+      else current += ch;
+    }
+  }
+  result.push(current.trim());
+  return result;
+}
+
+// ===== PAGE SWITCH =====
+function switchPage(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+
+// ===== HELPERS =====
+function typeBadge(t) { return t==='긴급' ? '<span class="badge badge-urgent">🚨 긴급</span>' : '<span class="badge badge-routine">🔄 루틴</span>'; }
+function statusBadge(s) {
+  const m = { '검토대기':'badge-review', '컨택중':'badge-contact', '미팅확정':'badge-meeting', '계약완료':'badge-done', '보류':'badge-rejected' };
+  return `<span class="badge ${m[s]||''}">${s}</span>`;
+}
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function shortenUrl(u) { try { return new URL(u).hostname; } catch(e) { return u; } }
+function countBy(arr, key) { const r = {}; arr.forEach(a => { r[a[key]] = (r[a[key]]||0)+1; }); return r; }
+function formatTime(iso) {
+  const d = new Date(iso);
+  return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+// Close modal on overlay click
+document.getElementById('addModal').addEventListener('click', function(e) {
+  if (e.target === this) closeAddModal();
+});
+
+// INIT
+init();
+</script>
+</body>
+</html>
